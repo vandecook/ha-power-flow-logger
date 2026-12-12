@@ -1,0 +1,54 @@
+name: "Power Flow Logger"
+version: "0.2.0"
+slug: "power_flow_logger"
+description: "Belastungslog: Leistungsfluesse im Sekundentakt als CSV (nur lesend)"
+url: "https://github.com/vandecook/ha-power-flow-logger"
+arch:
+  - amd64
+init: false
+startup: application
+boot: auto
+# Nur lesender Zugriff ueber den Core-Proxy (WebSocket). Der Proxy selbst hat
+# Admin-Rechte; der Logger nutzt nur get/subscribe, siehe app/adapters/ha_ws.py.
+homeassistant_api: true
+map:
+  - type: app_config      # /config im Add-on = /addon_configs/<id>_power_flow_logger auf dem Host
+    read_only: false
+  - type: share           # optional: log_dir /share/lastlog (Samba-Freigabe "share")
+    read_only: false
+# Optionen werden in Python geprueft (app/core/config.py). Ohne Schema zeigt
+# das Add-on-UI die Optionen als YAML-Editor; frei benannte Quellen sind so moeglich.
+schema: false
+options:
+  interval: 1
+  log_dir: /config/lastlog
+  compress: true
+  retention_days: 30
+  log_level: info
+  grids:
+    hausanschluss:
+      entity: sensor.my_grid_power
+      invert: false
+    amis:
+      in: sensor.my_meter_active_power_in
+      out: sensor.my_meter_active_power_out
+  primary_grid: hausanschluss
+  inverters:
+    inverter_1:
+      entity: sensor.my_inverter_1_power
+      optional: true
+  others:
+    wp: sensor.my_heatpump_power
+  phases:
+    shelly:
+      l1: sensor.my_phase_a_power
+      l2: sensor.my_phase_b_power
+      l3: sensor.my_phase_c_power
+  reference: amis
+  herd_detect:
+    enabled: true
+    step_w: 1500
+    window_s: 6
+    release_w: 600
+    hold_tail_s: 30
+    hold_max_s: 600

@@ -1,3 +1,6 @@
 *.csv
 secrets.yaml
 __pycache__/
+*.csv.gz
+tests/data/
+.pytest_cache/
